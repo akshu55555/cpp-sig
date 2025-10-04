@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Structures Visualizer</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const PlusIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        );
+
+        const MinusIcon = () => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        );
+
+        const ArrowRightIcon = () => (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        );
+
+        const TrashIcon = () => (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+        );
+
+        const DataStructuresVisualizer = () => {
+            const [activeTab, setActiveTab] = useState('vector');
+            
+            const [vector, setVector] = useState([10, 25, 42, 68, 91]);
+            const [vectorInput, setVectorInput] = useState('');
+            
+            const [stack, setStack] = useState([15, 32, 47, 89]);
+            const [stackInput, setStackInput] = useState('');
+            
+            const [queue, setQueue] = useState([12, 28, 45, 73]);
+            const [queueInput, setQueueInput] = useState('');
+            
+            const [map, setMap] = useState([
+                { key: 'name', value: 'Alice' },
+                { key: 'age', value: '28' },
+                { key: 'city', value: 'NYC' }
+            ]);
+            const [mapKey, setMapKey] = useState('');
+            const [mapValue, setMapValue] = useState('');
+
+            const tabs = [
+                { id: 'vector', name: 'Vector (Dynamic Array)' },
+                { id: 'stack', name: 'Stack (LIFO)' },
+                { id: 'queue', name: 'Queue (FIFO)' },
+                { id: 'map', name: 'Map (Key-Value)' }
+            ];
+
+            const vectorPush = () => {
+                if (vectorInput) {
+                    setVector([...vector, parseInt(vectorInput) || vectorInput]);
+                    setVectorInput('');
+                }
+            };
+
+            const vectorPop = () => {
+                setVector(vector.slice(0, -1));
+            };
+
+            const vectorInsert = (index) => {
+                if (vectorInput) {
+                    const newVector = [...vector];
+                    newVector.splice(index, 0, parseInt(vectorInput) || vectorInput);
+                    setVector(newVector);
+                    setVectorInput('');
+                }
+            };
+
+            const vectorRemove = (index) => {
+                setVector(vector.filter((_, i) => i !== index));
+            };
+
+            const stackPush = () => {
+                if (stackInput) {
+                    setStack([...stack, parseInt(stackInput) || stackInput]);
+                    setStackInput('');
+                }
+            };
+
+            const stackPop = () => {
+                setStack(stack.slice(0, -1));
+            };
+
+            const queueEnqueue = () => {
+                if (queueInput) {
+                    setQueue([...queue, parseInt(queueInput) || queueInput]);
+                    setQueueInput('');
+                }
+            };
+
+            const queueDequeue = () => {
+                setQueue(queue.slice(1));
+            };
+
+            const mapInsert = () => {
+                if (mapKey) {
+                    const existing = map.findIndex(item => item.key === mapKey);
+                    if (existing >= 0) {
+                        const newMap = [...map];
+                        newMap[existing].value = mapValue;
+                        setMap(newMap);
+                    } else {
+                        setMap([...map, { key: mapKey, value: mapValue }]);
+                    }
+                    setMapKey('');
+                    setMapValue('');
+                }
+            };
+
+            const mapRemove = (key) => {
+                setMap(map.filter(item => item.key !== key));
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-8">
+                    <div className="max-w-6xl mx-auto">
+                        <h1 className="text-4xl font-bold text-white text-center mb-2">
+                            Data Structures Visualizer
+                        </h1>
+                        <p className="text-purple-200 text-center mb-8">
+                            Interactive demonstrations of fundamental data structures
+                        </p>
+
+                        <div className="flex flex-wrap gap-2 mb-6 justify-center">
+                            {tabs.map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105 ${
+                                        activeTab === tab.id
+                                            ? 'bg-white text-purple-900 shadow-lg'
+                                            : 'bg-purple-800/50 text-white hover:bg-purple-700/50'
+                                    }`}
+                                >
+                                    {tab.name}
+                                </button>
+                            ))}
+                        </div>
+
+                        {activeTab === 'vector' && (
+                            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl">
+                                <div className="mb-6">
+                                    <h2 className="text-2xl font-bold text-white mb-2">Vector (Dynamic Array)</h2>
+                                    <p className="text-purple-200">
+                                        A resizable array that allows random access. Elements are stored contiguously in memory.
+                                        Time complexity: Access O(1), Insert/Delete at end O(1), Insert/Delete at middle O(n)
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-3 mb-6">
+                                    <input
+                                        type="text"
+                                        value={vectorInput}
+                                        onChange={(e) => setVectorInput(e.target.value)}
+                                        placeholder="Enter value"
+                                        className="flex-1 px-4 py-2 rounded-lg bg-white/20 text-white placeholder-purple-300 border-2 border-purple-400/50 focus:border-purple-300 focus:outline-none"
+                                    />
+                                    <button
+                                        onClick={vectorPush}
+                                        className="px-6 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-all transform hover:scale-105"
+                                    >
+                                        <PlusIcon /> Push Back
+                                    </button>
+                                    <button
+                                        onClick={vectorPop}
+                                        className="px-6 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-all transform hover:scale-105"
+                                    >
+                                        <MinusIcon /> Pop Back
+                                    </button>
+                                </div>
+
+                                <div className="bg-purple-900/30 rounded-xl p-6">
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <span className="text-purple-300 font-mono text-sm">Index:</span>
+                                        {vector.map((_, i) => (
+                                            <div key={i} className="w-20 text-center text-purple-300 font-mono text-sm">
+                                                {i}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="flex gap-2 overflow-x-auto pb-4">
+                                        {vector.map((item, index) => (
+                                            <div key={index} className="flex flex-col items-center gap-2 min-w-[80px]">
+                                                <div className="relative group">
+                                                    <div className="w-20 h-20 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg transform transition-all hover:scale-110 hover:rotate-3">
+                                                        {item}
+                                                    </div>
+                                                    <button
+                                                        onClick={() => vectorRemove(index)}
+                                                        className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                    >
+                                                        <TrashIcon />
+                                                    </button>
+                                                </div>
+                                                <button
+                                                    onClick={() => vectorInsert(index)}
+                                                    className="text-xs text-purple-300 hover:text-white transition-colors"
+                                                >
+                                                    Insert here
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'stack' && (
+                            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl">
+                                <div className="mb-6">
+                                    <h2 className="text-2xl font-bold text-white mb-2">Stack (LIFO - Last In First Out)</h2>
+                                    <p className="text-purple-200">
+                                        Elements are added and removed from the same end (top). Like a stack of plates.
+                                        Time complexity: Push O(1), Pop O(1), Peek O(1)
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-3 mb-6">
+                                    <input
+                                        type="text"
+                                        value={stackInput}
+                                        onChange={(e) => setStackInput(e.target.value)}
+                                        placeholder="Enter value"
+                                        className="flex-1 px-4 py-2 rounded-lg bg-white/20 text-white placeholder-purple-300 border-2 border-purple-400/50 focus:border-purple-300 focus:outline-none"
+                                    />
+                                    <button
+                                        onClick={stackPush}
+                                        className="px-6 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-all transform hover:scale-105"
+                                    >
+                                        <PlusIcon /> Push
+                                    </button>
+                                    <button
+                                        onClick={stackPop}
+                                        className="px-6 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-all transform hover:scale-105"
+                                    >
+                                        <MinusIcon /> Pop
+                                    </button>
+                                </div>
+
+                                <div className="bg-purple-900/30 rounded-xl p-6 flex justify-center">
+                                    <div className="relative">
+                                        <div className="absolute -left-16 top-0 text-purple-300 font-mono text-sm">
+                                            TOP ↓
+                                        </div>
+                                        <div className="flex flex-col-reverse gap-1">
+                                            {stack.map((item, index) => (
+                                                <div
+                                                    key={index}
+                                                    className="w-48 h-16 bg-gradient-to-r from-orange-400 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg transform transition-all hover:scale-105"
+                                                >
+                                                    {item}
+                                                    {index === stack.length - 1 && (
+                                                        <span className="ml-3 text-sm bg-white/30 px-2 py-1 rounded">TOP</span>
+                                                    )}
+                                                </div>
+                                            ))}
+                                            <div className="w-48 h-3 bg-purple-600 rounded-b-lg"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'queue' && (
+                            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl">
+                                <div className="mb-6">
+                                    <h2 className="text-2xl font-bold text-white mb-2">Queue (FIFO - First In First Out)</h2>
+                                    <p className="text-purple-200">
+                                        Elements are added at the back and removed from the front. Like a line of people.
+                                        Time complexity: Enqueue O(1), Dequeue O(1), Peek O(1)
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-3 mb-6">
+                                    <input
+                                        type="text"
+                                        value={queueInput}
+                                        onChange={(e) => setQueueInput(e.target.value)}
+                                        placeholder="Enter value"
+                                        className="flex-1 px-4 py-2 rounded-lg bg-white/20 text-white placeholder-purple-300 border-2 border-purple-400/50 focus:border-purple-300 focus:outline-none"
+                                    />
+                                    <button
+                                        onClick={queueEnqueue}
+                                        className="px-6 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-all transform hover:scale-105"
+                                    >
+                                        <PlusIcon /> Enqueue
+                                    </button>
+                                    <button
+                                        onClick={queueDequeue}
+                                        className="px-6 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-all transform hover:scale-105"
+                                    >
+                                        <MinusIcon /> Dequeue
+                                    </button>
+                                </div>
+
+                                <div className="bg-purple-900/30 rounded-xl p-6">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <span className="text-green-400 font-semibold">← FRONT (Dequeue)</span>
+                                        <span className="text-orange-400 font-semibold">BACK (Enqueue) →</span>
+                                    </div>
+                                    <div className="flex gap-2 overflow-x-auto items-center pb-4">
+                                        {queue.map((item, index) => (
+                                            <React.Fragment key={index}>
+                                                <div className="relative">
+                                                    <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg transform transition-all hover:scale-110">
+                                                        {item}
+                                                    </div>
+                                                    {index === 0 && (
+                                                        <span className="absolute -top-8 left-0 right-0 text-center text-xs text-green-400 font-semibold">
+                                                            FRONT
+                                                        </span>
+                                                    )}
+                                                    {index === queue.length - 1 && (
+                                                        <span className="absolute -bottom-8 left-0 right-0 text-center text-xs text-orange-400 font-semibold">
+                                                            BACK
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                {index < queue.length - 1 && (
+                                                    <div className="text-purple-400">
+                                                        <ArrowRightIcon />
+                                                    </div>
+                                                )}
+                                            </React.Fragment>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'map' && (
+                            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl">
+                                <div className="mb-6">
+                                    <h2 className="text-2xl font-bold text-white mb-2">Map (Key-Value Pairs)</h2>
+                                    <p className="text-purple-200">
+                                        Stores data as key-value pairs. Each key is unique and maps to exactly one value.
+                                        Time complexity: Insert O(1) avg, Delete O(1) avg, Search O(1) avg (using hash table)
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-3 mb-6">
+                                    <input
+                                        type="text"
+                                        value={mapKey}
+                                        onChange={(e) => setMapKey(e.target.value)}
+                                        placeholder="Key"
+                                        className="flex-1 px-4 py-2 rounded-lg bg-white/20 text-white placeholder-purple-300 border-2 border-purple-400/50 focus:border-purple-300 focus:outline-none"
+                                    />
+                                    <input
+                                        type="text"
+                                        value={mapValue}
+                                        onChange={(e) => setMapValue(e.target.value)}
+                                        placeholder="Value"
+                                        className="flex-1 px-4 py-2 rounded-lg bg-white/20 text-white placeholder-purple-300 border-2 border-purple-400/50 focus:border-purple-300 focus:outline-none"
+                                    />
+                                    <button
+                                        onClick={mapInsert}
+                                        className="px-6 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold flex items-center gap-2 transition-all transform hover:scale-105"
+                                    >
+                                        <PlusIcon /> Insert/Update
+                                    </button>
+                                </div>
+
+                                <div className="bg-purple-900/30 rounded-xl p-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                        {map.map((item, index) => (
+                                            <div
+                                                key={index}
+                                                className="bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl p-4 shadow-lg transform transition-all hover:scale-105 relative group"
+                                            >
+                                                <button
+                                                    onClick={() => mapRemove(item.key)}
+                                                    className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                >
+                                                    <TrashIcon />
+                                                </button>
+                                                <div className="mb-2">
+                                                    <span className="text-purple-200 text-sm font-semibold">Key:</span>
+                                                    <div className="bg-white/20 rounded-lg px-3 py-2 mt-1 font-mono text-white break-all">
+                                                        {item.key}
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <span className="text-purple-200 text-sm font-semibold">Value:</span>
+                                                    <div className="bg-white/20 rounded-lg px-3 py-2 mt-1 font-mono text-white break-all">
+                                                        {item.value}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<DataStructuresVisualizer />, document.getElementById('root'));
+    </script>
+</body>
+</html>
